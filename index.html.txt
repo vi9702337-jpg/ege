@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Дни до ЕГЭ</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 12px;
+    color: #fff;
+  }
+
+  h1 {
+    font-size: clamp(1.4rem, 5vw, 2.2rem);
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  .subtitle {
+    opacity: 0.8;
+    margin-bottom: 24px;
+    text-align: center;
+    font-size: clamp(0.85rem, 3.5vw, 1rem);
+  }
+
+  .cards {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    max-width: 900px;
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 18px;
+    padding: 24px 18px;
+    width: 240px;
+    text-align: center;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  @media (hover: hover) {
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  /* На узких экранах — карточки на всю ширину, в столбик */
+  @media (max-width: 540px) {
+    .card { width: 100%; max-width: 340px; }
+  }
+
+  .card h2 {
+    font-size: 1.1rem;
+    margin-bottom: 6px;
+  }
+
+  .date {
+    font-size: 0.85rem;
+    opacity: 0.75;
+    margin-bottom: 16px;
+  }
+
+  /* Посекундный отсчёт: сетка 2x2 для Д/Ч/М/С */
+  .timer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .unit {
+    background: rgba(0, 0, 0, 0.18);
+    border-radius: 12px;
+    padding: 10px 4px 8px;
+  }
+
+  .unit .num {
+    font-size: 1.9rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums; /* чтобы цифры не «прыгали» */
+  }
+
+  .unit .cap {
+    font-size: 0.7rem;
+    opacity: 0.8;
+    margin-top: 4px;
+    text-transform: lowercase;
+  }
+
+  .expired { color: #ffd54a; }
+
+  .footer {
+    margin-top: 28px;
+    font-size: 0.8rem;
+    opacity: 0.6;
+    text-align: center;
+    max-width: 500px;
+  }
+</style>
+</head>
+<body>
+
+  <h1>⏳ Сколько осталось до ЕГЭ?</h1>
+  <p class="subtitle">Отсчёт до экзаменов 2027 года — до секунды</p>
+
+  <div class="cards">
+    <div class="card">
+      <h2>📐 Профильная математика</h2>
+      <p class="date" id="date-math"></p>
+      <div class="timer" id="timer-math"></div>
+    </div>
+
+    <div class="card">
+      <h2>💻 Информатика</h2>
+      <p class="date" id="date-info"></p>
+      <div class="timer" id="timer-info"></div>
+    </div>
+
+    <div class="card">
+      <h2>📝 Русский язык</h2>
+      <p class="date" id="date-rus"></p>
+      <div class="timer" id="timer-rus"></div>
+    </div>
+  </div>
+
+  <p class="footer">Даты экзаменов могут измениться — проверь официальный сайт Рособрнадзора</p>
+
+<script>
+  // ===== ДАТЫ ЭКЗАМЕНОВ (при необходимости поменяй здесь) =====
+  const EXAMS = [
+    { id: 'math', date: new Date('2027-06-07T09:00:00') },
+    { id: 'info', date: new Date('2027-06-18T09:00:00') },
+    { id: 'rus',  date: new Date('2027-06-04T09:00:00') }
+  ];
+
+  // Русская плакция: plural(5, ['секунда', 'секунды', 'секунд'])
+  function plural(n, forms) {
+    n = Math.abs(n);
+    const a = n % 10, b = n % 100;
+    if (a === 1 && b !== 11) return forms[0];
+    if (a >= 2 && a <= 4 && (b < 10 || b > 20)) return forms[1];
+    return forms[2];
+  }
+
+  const pad = n => String(n).padStart(2, '0');
+
+  function renderCard(exam) {
+    const timerEl = document.getElementById('timer-' + exam.id);
+    const dateEl  = document.getElementById('date-' + exam.id);
+    const diffMs  = exam.date - new Date();
+
+    dateEl.textContent = exam.date.toLocaleDateString('ru-RU', {
+      day: 'numeric', month: 'long', year: 'numeric'
+    }) + ', 9:00';
+
+    if (diffMs <= 0) {
+      timerEl.innerHTML = '<div class="expired" style="grid-column:1/-1;font-size:1.2rem">Экзамен уже прошёл 🎓</div>';
+      return;
+    }
+
+    const totalSec = Math.floor(diffMs / 1000);
+    const d = Math.floor(totalSec / 86400);
+    const h = Math.floor(totalSec % 86400 / 3600);
+    const m = Math.floor(totalSec % 3600 / 60);
+    const s = totalSec % 60;
+
+    timerEl.innerHTML = `
+      <div class="unit"><div class="num">${d}</div><div class="cap">${plural(d, ['день','дня','дней'])}</div></div>
+      <div class="unit"><div class="num">${pad(h)}</div><div class="cap">${plural(h, ['час','часа','часов'])}</div></div>
+      <div class="unit"><div class="num">${pad(m)}</div><div class="cap">${plural(m, ['минута','минуты','минут'])}</div></div>
+      <div class="unit"><div class="num">${pad(s)}</div><div class="cap">${plural(s, ['секунда','секунды','секунд'])}</div></div>
+    `;
+  }
+
+  function tick() {
+    EXAMS.forEach(renderCard);
+  }
+
+  tick();                 // сразу при загрузке
+  setInterval(tick, 1000); // обновление каждую секунду
+</script>
+
+</body>
+</html>
