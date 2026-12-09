@@ -40,7 +40,7 @@
     flex-wrap: wrap;
     justify-content: center;
     width: 100%;
-    max-width: 900px;
+    max-width: 1200px;
   }
 
   .card {
@@ -108,8 +108,19 @@
 
   .expired { color: #ffd54a; }
 
+  .badge {
+    margin-top: 20px;
+    background: rgba(255, 215, 74, 0.15);
+    border: 1px solid rgba(255, 215, 74, 0.4);
+    border-radius: 999px;
+    padding: 8px 20px;
+    font-size: 0.9rem;
+    color: #ffd54a;
+    font-weight: 600;
+  }
+
   .footer {
-    margin-top: 28px;
+    margin-top: 16px;
     font-size: 0.8rem;
     opacity: 0.6;
     text-align: center;
@@ -140,16 +151,25 @@
       <p class="date" id="date-rus"></p>
       <div class="timer" id="timer-rus"></div>
     </div>
+
+    <div class="card">
+      <h2>⚛️ Физика</h2>
+      <p class="date" id="date-physics"></p>
+      <div class="timer" id="timer-physics"></div>
+    </div>
   </div>
+
+  <div class="badge">Санёк Андреев алкаш</div>
 
   <p class="footer">Даты экзаменов могут измениться — проверь официальный сайт Рособрнадзора</p>
 
 <script>
   // ===== ДАТЫ ЭКЗАМЕНОВ (при необходимости поменяй здесь) =====
   const EXAMS = [
-    { id: 'math', date: new Date('2027-06-07T09:00:00') },
-    { id: 'info', date: new Date('2027-06-18T09:00:00') },
-    { id: 'rus',  date: new Date('2027-06-04T09:00:00') }
+    { id: 'math',    date: new Date('2027-06-07T09:00:00') },
+    { id: 'info',    date: new Date('2027-06-18T09:00:00') },
+    { id: 'rus',     date: new Date('2027-06-04T09:00:00') },
+    { id: 'physics', date: new Date('2027-06-01T09:00:00') }
   ];
 
   // Русская плакция: plural(5, ['секунда', 'секунды', 'секунд'])
